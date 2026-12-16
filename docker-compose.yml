@@ -1,0 +1,50 @@
+# ─────────────────────────────────────────────────────────────
+# CineStamp — One-command production stack (App + PostgreSQL)
+#
+#   1. cp .env.production.example .env.production  (then fill it in)
+#   2. docker compose --env-file .env.production up -d --build
+#   3. docker compose exec app npx drizzle-kit push
+#   4. docker compose exec app npx tsx src/db/seed.ts
+#   5. Open http://localhost:3000
+# ─────────────────────────────────────────────────────────────
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-cinestamp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-strong-password}
+      POSTGRES_DB: ${POSTGRES_DB:-cinestamp}
+    volumes:
+      - cinestamp_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cinestamp}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # Not exposed publicly — the app reaches it over the internal network.
+    # Uncomment only for local debugging:
+    # ports:
+    #   - "5432:5432"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env.production
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-cinestamp}:${POSTGRES_PASSWORD:-change-me-strong-password}@db:5432/${POSTGRES_DB:-cinestamp}
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+    ports:
+      - "${APP_PORT:-3000}:3000"
+
+volumes:
+  cinestamp_db:
+    name: cinestamp_db
