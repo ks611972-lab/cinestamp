@@ -77,6 +77,9 @@ export async function POST(request: Request) {
       checkoutUrl: typeof meta.checkoutUrl === "string" ? meta.checkoutUrl : undefined,
       instructions:
         typeof meta.instructions === "string" ? meta.instructions : undefined,
+      paymentSessionId:
+        typeof meta.paymentSessionId === "string" ? meta.paymentSessionId : undefined,
+      checkoutMode: env.cashfree.environment,
       idempotentReplay: true,
     });
   }
@@ -102,10 +105,18 @@ export async function POST(request: Request) {
     (parsed.data.provider === "cashfree" && env.cashfree.environment === "sandbox") ||
     (parsed.data.provider === "paypal" && env.paypal.environment === "sandbox");
 
-  const origin =
-    request.headers.get("origin") ||
-    env.publicSiteUrl ||
-    "http://localhost:3000";
+  // Use the deployment that received the request, so Preview never calls Production
+  const origin = new URL(request.url).origin;
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const baseUrl = host
+    ? `${request.headers.get("x-forwarded-proto") || "http"}://${host}`
+    : origin;
+  // Lets Cashfree reach a protected Preview deployment
+  const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  const bypassQuery =
+    process.env.VERCEL_ENV === "preview" && bypass
+      ? `?x-vercel-protection-bypass=${bypass}`
+      : "";
 
   let providerResult;
   try {
@@ -115,8 +126,8 @@ export async function POST(request: Request) {
       currency: pricing.currency,
       market: geo.market,
       planType: parsed.data.planType,
-      returnUrl: `${origin.replace(/\/$/, "")}/checkout`,
-      notifyUrl: `${env.publicSiteUrl}/api/payments/webhook/${parsed.data.provider}`,
+      returnUrl: `${baseUrl}/checkout`,
+      notifyUrl: `${baseUrl}/api/payments/webhook/${parsed.data.provider}${bypassQuery}`,
     });
   } catch (err) {
     return NextResponse.json(
@@ -130,7 +141,7 @@ export async function POST(request: Request) {
     );
   }
 
-  await db.insert(paymentOrders).values({
+  const inserted = await db.insert(paymentOrders).values({
     id: orderId,
     idempotencyKey: parsed.data.idempotencyKey,
     market: geo.market,
@@ -152,7 +163,15 @@ export async function POST(request: Request) {
       detectedCountry: geo.detectedCountry,
       manualMarketOverride: geo.isManualOverride,
     },
-  });
+  }).onConflictDoNothing({ target: paymentOrders.idempotencyKey }).returning({ id: paymentOrders.id });
+
+  if (inserted.length === 0) {
+    // A simultaneous request with the same key saved first
+    return NextResponse.json(
+      { error: "This checkout is already being created. Please try again." },
+      { status: 409 }
+    );
+  }
 
   await recordServerAnalyticsEvent({
     rawSessionId: parsed.data.sessionId || orderId,
@@ -181,6 +200,7 @@ export async function POST(request: Request) {
     checkoutUrl: providerResult.checkoutUrl,
     paymentSessionId: providerResult.paymentSessionId,
     instructions: providerResult.instructions,
+    checkoutMode: env.cashfree.environment,
     idempotentReplay: false,
   });
 }
