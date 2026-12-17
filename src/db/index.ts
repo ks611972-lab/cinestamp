@@ -4,8 +4,9 @@ import * as schema from "./schema";
 
 const databaseUrl = process.env.DATABASE_URL;
 
+// Do not throw at import time: `next build` loads this file, often without a database.
 if (!databaseUrl) {
-  throw new Error("DATABASE_URL is required");
+  console.warn("DATABASE_URL is not set; database features will fail until it is.");
 }
 
 const globalForDb = globalThis as typeof globalThis & {
