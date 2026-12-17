@@ -9,8 +9,6 @@ import type {
 } from "./types";
 import type { MarketCode } from "@/types";
 
-const CASHFREE_API_VERSION = "2023-08-01";
-
 export const cashfreeAdapter: PaymentAdapter = {
   id: "cashfree",
 
@@ -32,7 +30,7 @@ export const cashfreeAdapter: PaymentAdapter = {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-api-version": CASHFREE_API_VERSION,
+        "x-api-version": cashfree.apiVersion,
         "x-client-id": cashfree.appId,
         "x-client-secret": cashfree.secretKey,
       },
@@ -62,19 +60,11 @@ export const cashfreeAdapter: PaymentAdapter = {
       );
     }
 
-    const hostedBase =
-      cashfree.environment === "production"
-        ? "https://payments.cashfree.com/links"
-        : "https://sandbox.cashfree.com/pg/checkout";
-
+    // Hosted checkout is opened in the browser by cashfree.js with this session id
     return {
       providerOrderId: String(data.cf_order_id ?? input.orderId),
       status: "pending",
       paymentSessionId: data.payment_session_id,
-      checkoutUrl:
-        typeof data.payment_link === "string"
-          ? data.payment_link
-          : `${hostedBase}?payment_session_id=${encodeURIComponent(data.payment_session_id)}`,
       raw: data,
     };
   },
@@ -95,7 +85,7 @@ export const cashfreeAdapter: PaymentAdapter = {
       `${cashfree.baseUrl}/orders/${encodeURIComponent(input.orderId)}`,
       {
         headers: {
-          "x-api-version": CASHFREE_API_VERSION,
+          "x-api-version": cashfree.apiVersion,
           "x-client-id": cashfree.appId,
           "x-client-secret": cashfree.secretKey,
         },

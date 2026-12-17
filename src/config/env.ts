@@ -33,7 +33,11 @@ export function getServerEnv() {
   const cashfreeAppId = (process.env.CASHFREE_APP_ID || "").trim();
   const cashfreeSecretKey = (process.env.CASHFREE_SECRET_KEY || "").trim();
   const cashfreeEnv =
-    process.env.CASHFREE_ENVIRONMENT === "production" ? "production" : "sandbox";
+    // Live mode is only possible on the Vercel Production deployment (or off Vercel)
+    process.env.CASHFREE_ENVIRONMENT === "production" &&
+    (process.env.VERCEL_ENV ?? "production") === "production"
+      ? "production"
+      : "sandbox";
   const cashfreeIntlEnabled = boolEnv("CASHFREE_INTL_ENABLED", false);
 
   const paypalClientId = (process.env.PAYPAL_CLIENT_ID || "").trim();
@@ -79,6 +83,7 @@ export function getServerEnv() {
     cashfree: {
       configured: Boolean(cashfreeAppId && cashfreeSecretKey),
       appId: cashfreeAppId,
+      apiVersion: (process.env.CASHFREE_API_VERSION || "2023-08-01").trim(),
       secretKey: cashfreeSecretKey,
       environment: cashfreeEnv as "sandbox" | "production",
       intlEnabled: cashfreeIntlEnabled,

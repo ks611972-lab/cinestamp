@@ -37,6 +37,37 @@ interface ActiveOrder {
   instructions?: string;
 }
 
+type CashfreeFactory = (options: { mode: "sandbox" | "production" }) => {
+  checkout: (options: {
+    paymentSessionId: string;
+    redirectTarget: "_self";
+  }) => Promise<{ error?: { message?: string } }>;
+};
+
+async function openCashfreeCheckout(
+  paymentSessionId: string,
+  mode: "sandbox" | "production"
+) {
+  const w = window as Window & { Cashfree?: CashfreeFactory };
+  if (!w.Cashfree) {
+    await new Promise<void>((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://sdk.cashfree.com/js/v3/cashfree.js";
+      script.onload = () => resolve();
+      script.onerror = () => {
+        script.remove();
+        reject(new Error("Cashfree SDK failed to load."));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  const result = await w.Cashfree!({ mode }).checkout({
+    paymentSessionId,
+    redirectTarget: "_self",
+  });
+  if (result?.error) throw new Error(result.error.message);
+}
+
 export function CheckoutClient({
   initialPlan,
   returnOrderId,
@@ -167,6 +198,18 @@ export function CheckoutClient({
         return;
       }
       setActiveOrder(data);
+      if (effectiveProvider === "cashfree") {
+        const session = data as ActiveOrder & {
+          paymentSessionId?: string;
+          checkoutMode?: "sandbox" | "production";
+        };
+        if (!session.paymentSessionId) {
+          setError("Cashfree did not return a payment session.");
+          return;
+        }
+        await openCashfreeCheckout(session.paymentSessionId, session.checkoutMode ?? "sandbox");
+        return;
+      }
       if (data.checkoutUrl && (data.provider === "cashfree" || data.provider === "paypal")) {
         window.location.href = data.checkoutUrl;
       }
@@ -624,7 +667,7 @@ export function CheckoutClient({
               category={category}
               style={style}
               data={formState[category]}
-              tier="premium"
+              tier="free"
               collectionSlug={collectionSlug}
               collectionName={collectionName}
               templateId={templateId}
@@ -632,7 +675,7 @@ export function CheckoutClient({
             />
           </div>
           <p className="text-center text-[11px] text-[#9BA1AD]">
-            Clean watermark-free preview · {meta.title} (
+            Watermarked preview · {meta.title} (
             {style === "cinematic" ? "Cinematic" : "Fun"})
           </p>
 

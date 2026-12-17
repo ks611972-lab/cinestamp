@@ -111,7 +111,15 @@ export async function POST(
     .returning({ id: webhookEvents.id });
 
   if (!inserted) {
-    return NextResponse.json({ ok: true, duplicate: true });
+    const [prior] = await db
+      .select()
+      .from(webhookEvents)
+      .where(eq(webhookEvents.externalEventId, externalEventId))
+      .limit(1);
+    // A retry of an event that failed midway must still be processed
+    if (!prior || prior.processed) {
+      return NextResponse.json({ ok: true, duplicate: true });
+    }
   }
 
   if (orderId) {
@@ -122,7 +130,14 @@ export async function POST(
       .limit(1);
 
     if (existingOrder) {
-      if (isPaidEvent && existingOrder.status !== "paid") {
+      // Cashfree events must match the amount and currency we asked for
+      const cfOrder = (parsedPayload.data as { order?: Record<string, unknown> } | undefined)?.order;
+      const amountMatches =
+        provider !== "cashfree" ||
+        (Math.round(Number(cfOrder?.order_amount) * 100) === existingOrder.amountMinor &&
+          cfOrder?.order_currency === existingOrder.currency);
+
+      if (isPaidEvent && amountMatches && existingOrder.status !== "paid") {
         await db
           .update(paymentOrders)
           .set({
@@ -150,7 +165,7 @@ export async function POST(
   await db
     .update(webhookEvents)
     .set({ processed: true })
-    .where(eq(webhookEvents.id, inserted.id));
+    .where(eq(webhookEvents.externalEventId, externalEventId));
 
   return NextResponse.json({ ok: true });
 }
