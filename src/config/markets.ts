@@ -4,12 +4,14 @@ export const PACK_CREDITS = 3;
 
 export const DEFAULT_PRICES_MINOR = {
   IN: {
+    standard: 900, // ₹9.00
     single: 1900, // ₹19.00
     pack: 2900, // ₹29.00 (3 premium designs)
   },
   INTL: {
-    single: 99, // $0.99
-    pack: 199, // $1.99 (3 premium designs)
+    standard: 99, // $0.99
+    single: 150, // $1.50
+    pack: 250, // $2.50 (3 premium designs)
   },
 } as const;
 
@@ -81,6 +83,10 @@ export function getServerMarketPricing(market: MarketCode): MarketPricing {
     market === "IN"
       ? parseEnvMinor(process.env.PRICE_IN_SINGLE_MINOR, DEFAULT_PRICES_MINOR.IN.single)
       : parseEnvMinor(process.env.PRICE_INTL_SINGLE_MINOR, DEFAULT_PRICES_MINOR.INTL.single);
+  const standardMinor =
+    market === "IN"
+      ? parseEnvMinor(process.env.PRICE_IN_STANDARD_MINOR, DEFAULT_PRICES_MINOR.IN.standard)
+      : parseEnvMinor(process.env.PRICE_INTL_STANDARD_MINOR, DEFAULT_PRICES_MINOR.INTL.standard);
   const packMinor =
     market === "IN"
       ? parseEnvMinor(process.env.PRICE_IN_PACK_MINOR, DEFAULT_PRICES_MINOR.IN.pack)
@@ -90,6 +96,8 @@ export function getServerMarketPricing(market: MarketCode): MarketPricing {
     market,
     currency: meta.currency,
     symbol: meta.symbol,
+    standardMinor,
+    standardFormatted: formatMoney(standardMinor, meta.currency),
     singleMinor,
     packMinor,
     singleFormatted: formatMoney(singleMinor, meta.currency),
@@ -99,6 +107,7 @@ export function getServerMarketPricing(market: MarketCode): MarketPricing {
 }
 
 export function getPlanAmountMinor(pricing: MarketPricing, planType: PlanType): number {
+  if (planType === "standard") return pricing.standardMinor;
   return planType === "pack_3" ? pricing.packMinor : pricing.singleMinor;
 }
 

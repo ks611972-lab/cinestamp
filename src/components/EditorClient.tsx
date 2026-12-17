@@ -144,7 +144,7 @@ export function EditorClient({
   const resolvedTemplateId: TemplateId = activeTemplate.id;
 
   const isPremiumActive = entitlement.active && entitlement.remainingCredits > 0;
-  const previewTier = isPremiumActive ? "premium" : "free";
+  const previewTier = "free" as const;
 
   const handleCategorySwitch = (cat: ProductCategory) => {
     setCategory(cat);
@@ -380,7 +380,7 @@ export function EditorClient({
                   <Crown className="h-2.5 w-2.5" /> PREMIUM TEMPLATE
                 </span>
               ) : (
-                <span className="shrink-0">Free PNG · HD removes badge</span>
+                <span className="shrink-0">Watermarked preview · pay to download</span>
               )}
             </div>
           </div>

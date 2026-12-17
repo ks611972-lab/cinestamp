@@ -261,6 +261,27 @@ export async function renderCollectibleToCanvas<C extends ProductCategory>(
     }
   }
 
+  // Tiled watermark across the whole artwork so screenshots are not usable
+  if (options.tier === "free") {
+    ctx.save();
+    ctx.translate(BASE_WIDTH / 2, BASE_HEIGHT / 2);
+    ctx.rotate(-Math.PI / 6);
+    ctx.font = "800 48px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(0,0,0,0.45)";
+    ctx.fillStyle = "rgba(255,255,255,0.38)";
+    for (let y = -900, row = 0; y <= 900; y += 150, row++) {
+      for (let x = -1200; x <= 1200; x += 480) {
+        const dx = x + (row % 2) * 240;
+        ctx.strokeText("CINESTAMP PREVIEW", dx, y);
+        ctx.fillText("CINESTAMP PREVIEW", dx, y);
+      }
+    }
+    ctx.restore();
+  }
+
   ctx.restore();
 }
 

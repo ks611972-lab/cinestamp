@@ -56,9 +56,9 @@ export interface TemplateDefinition {
 
 export type MarketCode = "IN" | "INTL";
 export type CurrencyCode = "INR" | "USD";
-export type PlanType = "single" | "pack_3";
+export type PlanType = "standard" | "single" | "pack_3";
 export type PaymentProviderId = "cashfree" | "paypal" | "manual_qr" | "sandbox_test";
-export type ExportTier = "free" | "premium";
+export type ExportTier = "free" | "standard" | "premium";
 export type ExportFormat = "png" | "webp";
 
 export interface SurvivorIdData {
@@ -142,6 +142,8 @@ export interface MarketPricing {
   market: MarketCode;
   currency: CurrencyCode;
   symbol: string;
+  standardMinor: number;
+  standardFormatted: string;
   singleMinor: number;
   packMinor: number;
   singleFormatted: string;

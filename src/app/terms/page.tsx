@@ -47,14 +47,7 @@ export default function TermsPage() {
       <section className="space-y-3">
         <h2 className="text-lg font-bold text-[#F4F5F7]">3. Free &amp; Premium Editions</h2>
         <p>
-          {BRAND.name} provides a Free Standard 1080 × 1350 PNG download bearing
-          a discreet attribution badge. Optional one-time Premium passes (Single
-          HD or Collector Pack of 3 HD exports) unlock watermark-free 2160 ×
-          2700 exports after server-side payment verification. Prices are
-          configurable and displayed in your active region’s currency prior to
-          payment. Attempting to bypass payment verification or forge
-          entitlement tokens is prohibited.
-        </p>
+          {BRAND.name} provides a free watermarked preview. Downloading requires a paid purchase, which unlocks watermark-free 2160 × 2700 exports.</p>
       </section>
 
       <section className="space-y-3">

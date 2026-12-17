@@ -41,7 +41,7 @@ export function SuccessClient({ tierParam }: { tierParam?: string }) {
 
   const tier =
     lastExport?.tier ?? (tierParam === "premium" ? "premium" : "free");
-  const isPremium = tier === "premium";
+  const isPremium = tier !== "free";
   const activeCategory = lastExport?.category ?? category;
   const activeStyle = lastExport?.style ?? style;
   const activeTemplateId = lastExport?.templateId ?? templateId;
@@ -50,7 +50,7 @@ export function SuccessClient({ tierParam }: { tierParam?: string }) {
 
   const shareUrl =
     typeof window !== "undefined" ? window.location.origin : BRAND.domain;
-  const shareText = `Just made my personalised ${meta.title} collectible on ${BRAND.name}! ${BRAND.tagline} Create yours free: ${shareUrl}`;
+  const shareText = `Just made my personalised ${meta.title} collectible on ${BRAND.name}! ${BRAND.tagline} Create yours: ${shareUrl}`;
 
   const handleDownloadAgain = async () => {
     setDownloading(true);
@@ -171,7 +171,7 @@ export function SuccessClient({ tierParam }: { tierParam?: string }) {
         </h1>
         <p className="mx-auto max-w-lg text-sm text-[#9BA1AD]">
           {isPremium
-            ? "Your watermark-free 2160 × 2700 HD collectible has been exported. Thank you for supporting CineStamp!"
+            ? "Your watermark-free collectible has been exported. Thank you for supporting CineStamp!"
             : "Your Standard 1080 × 1350 PNG download started automatically. Use the button below if you need to save another copy."}
         </p>
       </div>

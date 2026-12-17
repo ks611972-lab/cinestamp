@@ -78,7 +78,7 @@ export function Header() {
             href="/create"
             className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#F0A93B] to-[#D4881F] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#0B0C10] shadow-[0_0_24px_rgba(240,169,59,0.28)] transition hover:brightness-110 whitespace-nowrap"
           >
-            <span>Start Free</span>
+            <span>Create Now</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
 

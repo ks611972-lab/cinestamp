@@ -16,7 +16,7 @@ import { getPaymentAdapter } from "@/services/payments";
 import { recordServerAnalyticsEvent } from "@/services/analytics-server";
 
 const createOrderSchema = z.object({
-  planType: z.enum(["single", "pack_3"]),
+  planType: z.enum(["standard", "single", "pack_3"]),
   provider: z.enum(["cashfree", "paypal", "manual_qr", "sandbox_test"]),
   idempotencyKey: z.string().min(8).max(120),
   collectionSlug: z.string().max(80).optional().nullable(),

@@ -60,7 +60,7 @@ export function CheckoutClient({
   } = useApp();
 
   const [plan, setPlan] = useState<PlanType>(
-    initialPlan === "pack_3" ? "pack_3" : "single"
+    initialPlan === "pack_3" || initialPlan === "standard" ? initialPlan : "single"
   );
   const [selectedProvider, setSelectedProvider] = useState<PaymentProviderId | "">(
     market.availableProviders[0]?.id ?? ""
@@ -221,7 +221,7 @@ export function CheckoutClient({
   const checkoutReady =
     market.paymentsEnabled && market.availableProviders.length > 0;
   const priceDisplay =
-    plan === "pack_3" ? pricing.packFormatted : pricing.singleFormatted;
+    plan === "pack_3" ? pricing.packFormatted : plan === "standard" ? pricing.standardFormatted : pricing.singleFormatted;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
@@ -232,7 +232,7 @@ export function CheckoutClient({
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9BA1AD] hover:text-[#F4F5F7]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Preview (Free download still available)
+            Back to Preview
           </Link>
           <h1 className="mt-1 font-display text-2xl font-bold text-[#F4F5F7] sm:text-3xl">
             Premium HD Checkout
@@ -271,7 +271,33 @@ export function CheckoutClient({
             <h2 className="text-sm font-mono uppercase tracking-wider text-[#F0A93B]">
               1. Choose Your Pass
             </h2>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setPlan("standard");
+                  setIdempotencyKey(createIdempotencyKey());
+                  setActiveOrder(null);
+                }}
+                className={`rounded-2xl border p-4 text-left transition cursor-pointer ${
+                  plan === "standard"
+                    ? "border-[#F0A93B] bg-[#F0A93B]/10"
+                    : "border-white/10 bg-white/[0.02] hover:border-white/25"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-bold text-[#F4F5F7]">
+                    Standard
+                  </span>
+                  <span className="font-display text-xl font-bold text-[#FCD385]">
+                    {pricing.standardFormatted}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-[#9BA1AD]">
+                  1 watermark-free 1080×1350 export (PNG/WebP).
+                </p>
+              </button>
+
               <button
                 type="button"
                 onClick={() => {
@@ -383,9 +409,7 @@ export function CheckoutClient({
                       unverified screenshots.
                     </p>
                     <p className="text-xs text-[#9BA1AD]">
-                      Good news: your <strong>Free Standard 1080×1350 PNG</strong>{" "}
-                      is completely ready to download right now with zero payment.
-                    </p>
+                      Downloads will open once payments are live.</p>
                   </div>
                 </div>
                 <Link
@@ -393,7 +417,7 @@ export function CheckoutClient({
                   className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-[#0B0C10] hover:bg-[#E6E9EE]"
                 >
                   <Download className="h-4 w-4" />
-                  Return to Free Standard Download
+                  Return to Preview
                 </Link>
               </div>
             ) : (
@@ -615,7 +639,7 @@ export function CheckoutClient({
             <div className="flex justify-between">
               <span className="text-[#9BA1AD]">Selected plan</span>
               <span className="font-semibold text-[#F4F5F7]">
-                {plan === "pack_3" ? "Collector Pack (3 exports)" : "Single Premium HD"}
+                {plan === "pack_3" ? "Collector Pack (3 exports)" : plan === "standard" ? "Standard" : "Single Premium HD"}
               </span>
             </div>
             <div className="flex justify-between">
@@ -632,13 +656,13 @@ export function CheckoutClient({
 
           <ul className="space-y-2 text-xs text-[#C4C9D4]">
             {[
-              "2160 × 2700 px HD resolution",
+              plan === "standard" ? "1080 × 1350 px resolution" : "2160 × 2700 px HD resolution",
               "Zero watermark",
               "PNG & WebP export formats",
               "Ad-free experience while credits remain",
               plan === "pack_3"
                 ? "Use 3 credits across any category or style"
-                : "1 verified HD export credit",
+                : "1 verified export credit",
             ].map((b) => (
               <li key={b} className="flex items-center gap-2">
                 <Check className="h-3.5 w-3.5 text-[#F0A93B]" />

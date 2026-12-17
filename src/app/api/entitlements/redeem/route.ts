@@ -4,6 +4,7 @@ import { z } from "zod";
 import { checkRateLimit } from "@/lib/rate-limit";
 import {
   ENTITLEMENT_COOKIE_NAME,
+  getEntitlementFromCookie,
   redeemEntitlementCredit,
 } from "@/services/payments/entitlements";
 import { resolveRequestMarket } from "@/services/geolocation";
@@ -52,6 +53,9 @@ export async function POST(request: Request) {
     );
   }
 
+  const pass = await getEntitlementFromCookie();
+  const exportTier = pass.planType === "standard" ? "standard" : "premium";
+
   const result = await redeemEntitlementCredit({
     rawToken,
     productCategory: parsed.data.productCategory,
@@ -82,6 +86,7 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     ok: true,
+    exportTier,
     remainingCredits: result.remainingCredits,
   });
 }

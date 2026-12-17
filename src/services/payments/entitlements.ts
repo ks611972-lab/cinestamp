@@ -53,7 +53,7 @@ export async function issueEntitlementForOrder(orderId: string): Promise<{
 
   const entitlementId = randomToken("ent", 12);
   const rawToken = signEntitlementToken(entitlementId);
-  const planType: PlanType = order.planType === "pack_3" ? "pack_3" : "single";
+  const planType: PlanType = order.planType === "pack_3" || order.planType === "standard" ? order.planType : "single";
   const credits = getPlanCredits(planType);
   const expiresAt = new Date(
     Date.now() + ENTITLEMENT_TTL_DAYS * 24 * 60 * 60 * 1000
@@ -120,7 +120,7 @@ export async function getEntitlementFromToken(
   return {
     active: true,
     id: row.id,
-    planType: row.planType === "pack_3" ? "pack_3" : "single",
+    planType: row.planType === "pack_3" || row.planType === "standard" ? row.planType : "single",
     isSandbox: row.isSandbox,
     totalCredits: row.totalCredits,
     remainingCredits: row.remainingCredits,

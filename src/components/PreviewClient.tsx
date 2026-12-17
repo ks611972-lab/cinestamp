@@ -59,53 +59,7 @@ export function PreviewClient() {
   const meta = PRODUCT_MAP[category];
   const data = formState[category];
   const hasPremiumCredits = entitlement.active && entitlement.remainingCredits > 0;
-  const previewTier = hasPremiumCredits ? "premium" : "free";
-
-  const handleDownloadFree = async () => {
-    setError(null);
-    setBusyTier("free");
-    try {
-      const result = await exportCollectibleImage({
-        category,
-        style,
-        data,
-        tier: "free",
-        format: "png",
-        collectionSlug,
-        collectionName,
-        templateId: activeTemplate.id,
-      });
-      triggerBrowserDownload(result.blob, result.filename);
-      setLastExport({
-        category,
-        style,
-        templateId: activeTemplate.id,
-        collectionSlug,
-        tier: "free",
-        format: "png",
-        filename: result.filename,
-        width: result.width,
-        height: result.height,
-        dataUrl: result.dataUrl,
-        blob: result.blob,
-        createdAt: Date.now(),
-      });
-      trackEvent({
-        eventName: "download_standard",
-        productCategory: category,
-        style,
-        collectionSlug,
-        path: "/preview",
-      });
-      router.push("/success?tier=free");
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not generate PNG download."
-      );
-    } finally {
-      setBusyTier(null);
-    }
-  };
+  const previewTier = "free" as const; // on-screen preview is always watermarked
 
   const handleDownloadPremium = async () => {
     setError(null);
@@ -127,7 +81,9 @@ export function PreviewClient() {
         ok?: boolean;
         error?: string;
         remainingCredits?: number;
+        exportTier?: "standard" | "premium";
       };
+      const paidTier = json.exportTier ?? "premium";
       if (!res.ok || !json.ok) {
         await refreshEntitlement();
         setError(json.error || "Unable to verify premium credit.");
@@ -139,7 +95,7 @@ export function PreviewClient() {
         category,
         style,
         data,
-        tier: "premium",
+        tier: paidTier,
         format: premiumFormat,
         collectionSlug,
         collectionName,
@@ -151,7 +107,7 @@ export function PreviewClient() {
         style,
         templateId: activeTemplate.id,
         collectionSlug,
-        tier: "premium",
+        tier: paidTier,
         format: premiumFormat,
         filename: result.filename,
         width: result.width,
@@ -171,7 +127,7 @@ export function PreviewClient() {
     }
   };
 
-  const goCheckout = (plan: "single" | "pack_3") => {
+  const goCheckout = (plan: "standard" | "single" | "pack_3") => {
     trackEvent({
       eventName: "premium_selected",
       productCategory: category,
@@ -262,7 +218,7 @@ export function PreviewClient() {
           <p className="text-center text-[11px] font-mono text-[#7E8594]">
             {hasPremiumCredits
               ? "Previewing your watermark-free HD edition (2160 × 2700 px)"
-              : "Previewing Free Standard edition (1080 × 1350 px with discreet badge)"}
+              : "Watermarked preview. Purchase to download the clean HD version."}
           </p>
         </div>
 
@@ -276,59 +232,6 @@ export function PreviewClient() {
               {error}
             </div>
           )}
-
-          {/* Option A: Free Standard (Always available) */}
-          <div className="rounded-3xl border border-white/12 bg-[#12141A] p-6 space-y-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="inline-flex items-center rounded-full border border-[#64D6C2]/30 bg-[#64D6C2]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#64D6C2]">
-                  {activeTemplate.accessTier === "premium"
-                    ? "Free Standard Preview · Watermarked"
-                    : "Free · Always Available"}
-                </span>
-                <h2 className="mt-2 text-xl font-bold text-[#F4F5F7]">
-                  {activeTemplate.accessTier === "premium"
-                    ? "Download Standard Preview PNG"
-                    : "Download Standard PNG"}
-                </h2>
-              </div>
-              <span className="font-display text-2xl font-bold text-[#F4F5F7]">
-                {market.pricing.symbol}0
-              </span>
-            </div>
-            <ul className="space-y-1.5 text-xs text-[#B6BCC8]">
-              <li className="flex items-center gap-2">
-                <Check className="h-3.5 w-3.5 text-[#64D6C2]" />
-                1080 × 1350 px crisp PNG (ready for WhatsApp &amp; Stories)
-              </li>
-              <li className="flex items-center gap-2">
-                <Check className="h-3.5 w-3.5 text-[#64D6C2]" />
-                Includes discreet CineStamp attribution badge
-              </li>
-              <li className="flex items-center gap-2">
-                <Check className="h-3.5 w-3.5 text-[#64D6C2]" />
-                Instant local download — no signup, no ad-watch wall
-              </li>
-            </ul>
-            <button
-              type="button"
-              disabled={busyTier !== null}
-              onClick={() => void handleDownloadFree()}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white text-[#0B0C10] px-6 py-3.5 text-sm font-extrabold uppercase tracking-wider transition hover:bg-[#E8EBF0] disabled:opacity-60 cursor-pointer"
-            >
-              {busyTier === "free" ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Rendering PNG…
-                </>
-              ) : (
-                <>
-                  <Download className="h-4 w-4" />
-                  Download Standard (Free)
-                </>
-              )}
-            </button>
-          </div>
 
           {/* Option B: Premium HD (either active credit redemption or upgrade card) */}
           {hasPremiumCredits ? (
@@ -385,7 +288,7 @@ export function PreviewClient() {
                 ) : (
                   <>
                     <Crown className="h-4 w-4" />
-                    Download HD (Use 1 Credit)
+                    {entitlement.planType === "standard" ? "Download Standard" : "Download HD"} (Use 1 Credit)
                   </>
                 )}
               </button>
@@ -431,6 +334,14 @@ export function PreviewClient() {
                 </li>
               </ul>
 
+              <button
+                type="button"
+                onClick={() => goCheckout("standard")}
+                className="w-full rounded-full bg-white px-4 py-3 text-xs font-extrabold text-[#0B0C10] cursor-pointer"
+              >
+                Standard 1080×1350 · {market.pricing.standardFormatted}
+              </button>
+
               <div className="grid gap-2.5 sm:grid-cols-2">
                 <button
                   type="button"
@@ -453,7 +364,7 @@ export function PreviewClient() {
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#64D6C2]" />
                 {market.paymentsEnabled
                   ? "Server-verified checkout. One-time payment, no subscription."
-                  : "Checkout is currently paused while payment credentials are configured. Free downloads remain open."}
+                  : "Checkout is currently paused while payment credentials are configured. Downloads will open once payments are live."}
               </p>
             </div>
           )}

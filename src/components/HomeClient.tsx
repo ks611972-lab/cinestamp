@@ -42,12 +42,12 @@ const FAQS = [
     a: "Never. Pick a design, enter your details, preview the exact final artwork, and download your Standard 1080 × 1350 PNG immediately — no sign-up required.",
   },
   {
-    q: "What is the difference between Free Standard and Premium HD?",
-    a: "Free Standard downloads are always available at 1080 × 1350 PNG with a discreet CineStamp attribution pill at the bottom. Premium HD gives you watermark-free 2160 × 2700 exports (PNG and WebP) plus an ad-free session while credits are active. The Collector Pack unlocks 3 separate HD exports across any category or style.",
+    q: "What do I get when I pay?",
+    a: "The preview is free and watermarked. Paying unlocks a clean 2160 × 2700 download in PNG or WebP.",
   },
   {
-    q: "Do I have to watch a video ad to unlock the free download?",
-    a: "No. CineStamp does not use rewarded video ads or locked download gates. Standard display advertising (when enabled and approved) is kept clearly separated from buttons and never blocks your download.",
+    q: "Do I have to watch a video ad to unlock a download?",
+    a: "No. CineStamp does not use rewarded video ads. Standard display advertising (when enabled and approved) is kept clearly separated from buttons and stays away from the buttons.",
   },
   {
     q: "Can I switch between Cinematic and Fun styles without re-typing?",
@@ -367,7 +367,7 @@ export function HomeClient({ collections }: { collections: CollectionRecord[] })
                 step: "03",
                 icon: Download,
                 title: "Export & share anywhere",
-                desc: "Preview the exact final card, download your Free 1080×1350 PNG right away, or upgrade to watermark-free 2160×2700 HD and share to WhatsApp or Stories.",
+                desc: "Preview the exact final card, then pay to unlock watermark-free 2160×2700 HD and share to WhatsApp or Stories.",
               },
             ].map((item) => {
               const Icon = item.icon;

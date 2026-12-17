@@ -25,7 +25,7 @@ export function PricingSection({ compact = false }: { compact?: boolean }) {
             </h2>
             <p className="text-sm sm:text-base text-[#9BA1AD]">
               No subscriptions, no forced login, and zero rewarded video ads.
-              Download your Standard PNG free anytime — or grab crisp
+              Preview your design free, then unlock crisp
               watermark-free HD artwork.
             </p>
           </div>
@@ -33,49 +33,15 @@ export function PricingSection({ compact = false }: { compact?: boolean }) {
         </div>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          {/* Option A — Free Standard */}
           <div className="flex flex-col rounded-3xl border border-white/10 bg-[#12141A] p-7">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono uppercase tracking-wider text-[#9BA1AD]">
-                Option A · Standard
-              </span>
-              <span className="rounded-full border border-[#64D6C2]/30 bg-[#64D6C2]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#64D6C2]">
-                Always Available
-              </span>
-            </div>
-            <h3 className="mt-3 text-xl font-bold text-[#F4F5F7]">
-              Free Standard
-            </h3>
+            <h3 className="text-xl font-bold text-[#F4F5F7]">Standard</h3>
             <div className="mt-4 flex items-baseline gap-1.5">
-              <span className="font-display text-4xl font-bold text-[#F4F5F7]">
-                {pricing.symbol}0
-              </span>
-              <span className="text-xs text-[#9BA1AD]">forever</span>
+              <span className="font-display text-4xl font-bold text-[#F4F5F7]">{pricing.standardFormatted}</span>
+              <span className="text-xs text-[#9BA1AD]">one-time · 1 export</span>
             </div>
-            <p className="mt-2 text-xs text-[#9BA1AD]">
-              Supported by unobtrusive display ads where enabled — never blocks
-              downloads.
-            </p>
-            <ul className="mt-6 flex-1 space-y-3 text-sm text-[#D4D8E2]">
-              {[
-                "All 4 collectible categories",
-                "Both Cinematic & Fun styles",
-                "Standard 1080 × 1350 PNG download",
-                "Local photo cropping & live preview",
-                "Discreet CineStamp attribution badge",
-                "No account or payment required",
-              ].map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#64D6C2]" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-            <Link
-              href="/create"
-              className="mt-8 inline-flex w-full items-center justify-center rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-[#F4F5F7] transition hover:bg-white/10"
-            >
-              Create Free Collectible
+            <p className="mt-6 flex-1 text-sm text-[#D4D8E2]">Clean 1080 × 1350 download with no watermark.</p>
+            <Link href="/checkout?plan=standard" className="mt-8 inline-flex w-full items-center justify-center rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-[#F4F5F7]">
+              Get Standard ({pricing.standardFormatted})
             </Link>
           </div>
 
@@ -176,7 +142,7 @@ export function PricingSection({ compact = false }: { compact?: boolean }) {
         <p className="mt-6 text-center text-xs text-[#7E8594]">
           Prices shown are proposed configurable launch prices in {pricing.currency}.{" "}
           {!market.paymentsEnabled
-            ? "Note: Online payment checkout is currently paused until provider credentials are configured — Free Standard downloads are 100% active."
+            ? "Note: Online payment checkout is currently paused until provider credentials are configured — downloads will open once payments are live."
             : market.sandboxMode
               ? "Note: Staging sandbox test mode is enabled; no real charges are processed in sandbox orders."
               : "All paid orders are verified server-side before unlocking HD credits."}

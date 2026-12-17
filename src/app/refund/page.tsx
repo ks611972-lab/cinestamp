@@ -23,7 +23,7 @@ export default function RefundPage() {
         <h2 className="text-lg font-bold text-[#F4F5F7]">1. Preview Before You Pay</h2>
         <p>
           On {BRAND.name}, you can customise, preview the exact final artwork,
-          and even download a Free Standard 1080 × 1350 PNG before deciding to
+          as a watermarked preview before deciding to
           purchase an optional Premium HD pass. Because Premium HD passes unlock
           instant digital downloads, redeemed export credits are generally
           non-refundable once delivered.
