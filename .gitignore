@@ -1,0 +1,24 @@
+# dependencies
+node_modules
+.pnp
+.pnp.*
+
+# next.js
+.next
+out
+
+# production env & secrets — NEVER commit
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+tsconfig.tsbuildinfo
+
+# deploy artifacts
+cinestamp-master-deploy.zip
+.qa-emerald
