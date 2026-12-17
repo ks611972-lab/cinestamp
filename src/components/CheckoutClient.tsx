@@ -620,6 +620,7 @@ export function CheckoutClient({
 
           <div className="mx-auto w-48">
             <CollectibleCanvas
+              watermark
               category={category}
               style={style}
               data={formState[category]}

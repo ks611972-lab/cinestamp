@@ -19,6 +19,7 @@ interface CollectibleCanvasProps<C extends ProductCategory = ProductCategory> {
   style: DesignStyle;
   data: CollectibleDataMap[C];
   tier?: ExportTier;
+  watermark?: boolean;
   collectionSlug?: string;
   collectionName?: string;
   templateId?: TemplateId;
@@ -35,6 +36,7 @@ export function CollectibleCanvas<C extends ProductCategory>({
   style,
   data,
   tier = "free",
+  watermark = false,
   collectionSlug = "doomsday-archive",
   collectionName,
   templateId,
@@ -89,6 +91,7 @@ export function CollectibleCanvas<C extends ProductCategory>({
         style,
         data,
         tier,
+        watermark,
         collectionSlug: resolvedSlug,
         collectionName,
         templateId,
@@ -104,7 +107,7 @@ export function CollectibleCanvas<C extends ProductCategory>({
 
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inView, category, style, dataKey, tier, resolvedSlug, collectionName, templateId, scale]);
+  }, [inView, category, style, dataKey, tier, watermark, resolvedSlug, collectionName, templateId, scale]);
 
   const tpl = templateId ? TEMPLATE_MAP[templateId] : undefined;
   const meta = PRODUCT_MAP[category];

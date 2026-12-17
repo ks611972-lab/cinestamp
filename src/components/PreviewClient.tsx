@@ -204,6 +204,7 @@ export function PreviewClient() {
 
           <div className="mx-auto max-w-[480px]">
             <CollectibleCanvas
+              watermark
               category={category}
               style={style}
               data={data}
@@ -394,6 +395,7 @@ export function PreviewClient() {
               Close
             </button>
             <CollectibleCanvas
+              watermark
               category={category}
               style={style}
               data={data}

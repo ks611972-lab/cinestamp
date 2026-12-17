@@ -14,11 +14,9 @@ import type {
 import {
   BASE_HEIGHT,
   BASE_WIDTH,
-  drawWatermark,
   ensureFontsLoaded,
   getCanvasFonts,
 } from "./primitives";
-import { drawDoomsdayWatermark } from "./doomsday-primitives";
 import {
   renderSurvivorIdCinematic,
   renderSurvivorIdFun,
@@ -61,6 +59,7 @@ export interface RenderOptions<C extends ProductCategory = ProductCategory> {
   style: DesignStyle;
   data: CollectibleDataMap[C];
   tier: ExportTier;
+  watermark?: boolean;
   collectionSlug?: string;
   collectionName?: string;
   templateId?: TemplateId;
@@ -247,38 +246,19 @@ export async function renderCollectibleToCanvas<C extends ProductCategory>(
     }
   }
 
-  // Watermark strictly applied on free standard exports; omitted on verified premium HD exports
-  if (options.tier === "free") {
-    if (isDoomsday) {
-      drawDoomsdayWatermark(
-        ctx,
-        options.style === "fun",
-        fonts,
-        templateDef?.accessTier === "premium"
-      );
-    } else {
-      drawWatermark(ctx, options.style, fonts);
-    }
-  }
-
-  // Tiled watermark across the whole artwork so screenshots are not usable
-  if (options.tier === "free") {
+  // One diagonal watermark line, only where the customer's own card is shown unpaid
+  if (options.watermark && options.tier === "free") {
     ctx.save();
     ctx.translate(BASE_WIDTH / 2, BASE_HEIGHT / 2);
-    ctx.rotate(-Math.PI / 6);
-    ctx.font = "800 48px sans-serif";
+    ctx.rotate(-Math.PI / 5);
+    ctx.font = "800 76px sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineWidth = 2;
-    ctx.strokeStyle = "rgba(0,0,0,0.45)";
-    ctx.fillStyle = "rgba(255,255,255,0.38)";
-    for (let y = -900, row = 0; y <= 900; y += 150, row++) {
-      for (let x = -1200; x <= 1200; x += 480) {
-        const dx = x + (row % 2) * 240;
-        ctx.strokeText("CINESTAMP PREVIEW", dx, y);
-        ctx.fillText("CINESTAMP PREVIEW", dx, y);
-      }
-    }
+    ctx.strokeStyle = "rgba(0,0,0,0.5)";
+    ctx.fillStyle = "rgba(255,255,255,0.45)";
+    ctx.strokeText("CINESTAMP PREVIEW", 0, 0);
+    ctx.fillText("CINESTAMP PREVIEW", 0, 0);
     ctx.restore();
   }
 
@@ -298,7 +278,7 @@ export async function exportCollectibleImage<C extends ProductCategory>(
   const format: ExportFormat = options.format ?? "png";
   const scale = options.tier === "premium" ? 2 : 1; // 2160x2700 HD vs 1080x1350 Standard
   const canvas = document.createElement("canvas");
-  await renderCollectibleToCanvas(canvas, { ...options, scale });
+  await renderCollectibleToCanvas(canvas, { ...options, scale, watermark: options.tier === "free" });
 
   const mimeType = format === "webp" ? "image/webp" : "image/png";
   const quality = format === "webp" ? 0.94 : undefined;

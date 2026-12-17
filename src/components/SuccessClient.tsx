@@ -190,6 +190,7 @@ export function SuccessClient({ tierParam }: { tierParam?: string }) {
             </div>
           ) : (
             <CollectibleCanvas
+              watermark
               category={activeCategory}
               style={activeStyle}
               data={formState[activeCategory]}

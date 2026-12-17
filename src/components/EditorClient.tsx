@@ -353,6 +353,7 @@ export function EditorClient({
 
             <div className="mx-auto max-w-[440px]">
               <CollectibleCanvas
+                watermark
                 category={category}
                 style={style}
                 data={currentData}
@@ -626,6 +627,7 @@ export function EditorClient({
               Close
             </button>
             <CollectibleCanvas
+              watermark
               category={category}
               style={style}
               data={currentData}
