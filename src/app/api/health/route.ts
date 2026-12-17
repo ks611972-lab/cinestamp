@@ -7,7 +7,9 @@ export async function GET() {
   try {
     await db.execute(sql`select 1`);
     return Response.json({ ok: true });
-  } catch {
-    return Response.json({ ok: false }, { status: 500 });
+  } catch (err) {
+    const e = err as { code?: string; cause?: { code?: string } };
+    const reason = e.cause?.code ?? e.code ?? "unknown";
+    return Response.json({ ok: false, reason }, { status: 500 });
   }
 }
